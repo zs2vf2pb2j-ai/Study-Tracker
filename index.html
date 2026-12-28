@@ -10,7 +10,7 @@ html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding-bottom:0;max-width:640px;margin-inline:auto}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--ac);color:#fff}
-header select{font:inherit;padding:5px;border-radius:8px;border:0;max-width:34%}
+header select{font:inherit;padding:5px;border-radius:8px;border:0;width:150px;max-width:42%;min-width:0}
 header b{font-size:17px}
 main{padding:10px 12px}
 nav{position:fixed;top:0;right:0;bottom:0;z-index:11;width:min(86vw,300px);max-width:none;margin:0;display:flex;flex-direction:column;gap:4px;background:var(--card);border-left:1px solid var(--bd);padding:calc(env(safe-area-inset-top,0px) + 12px) 10px calc(env(safe-area-inset-bottom,0px) + 12px);box-shadow:-8px 0 24px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .2s ease;overflow-y:auto}
@@ -27,7 +27,7 @@ nav button.nav-theme[aria-pressed="true"] .nav-switch{background:var(--ac)}
 nav button.nav-theme[aria-pressed="true"] .nav-switch:after{transform:translateX(-16px)}
 #nvo{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.42)}
 #nvo[hidden]{display:none}
-.nb{display:inline-flex;align-items:center;justify-content:center;background:none;border:0;color:#fff;font:inherit;font-size:24px;line-height:1;padding:4px 8px;cursor:pointer}
+.nb{display:inline-flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;background:none;border:0;color:#fff;font:inherit;font-size:32px;line-height:1;padding:4px;cursor:pointer}
 .nc{align-self:flex-start;color:var(--fg);font-size:22px;padding:6px 10px}
 body.nav-open{overflow:hidden}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;flex-wrap:wrap}
@@ -134,7 +134,7 @@ details.card summary{cursor:pointer;padding:4px 0}details.card p{line-height:1.9
 </style></head><body>
 <header><button class="nb" aria-label="فتح القائمة" aria-controls="main-nav" aria-expanded="false" onclick="toggleNav()">☰</button><select id="pf" onchange="S.cur=this.value;save();render()"></select><b>متابعة المذاكرة</b></header>
 <main id="v"></main>
-<div id="nvo" hidden onclick="closeNav()"></div><nav id="main-nav" aria-label="القائمة الرئيسية" inert><div id="nav-user" class="nav-user">الحساب</div><div class="nav-sep"></div><button data-t="cal" onclick="go('cal')">🏠 الرئيسية</button><button data-t="sch" onclick="go('sch')">🗓️ إدارة المهام</button><button data-t="pr" onclick="go('pr')">🕌 مواقيت الصلاة</button><button data-t="ad" onclick="go('ad')">📿 الأذكار الجماعية</button><button data-t="sm" onclick="go('sm')">📋 ملخص</button><button data-t="st" onclick="go('st')">📈 إحصائيات</button><button data-t="pz" onclick="go('pz')">🎁 الجوائز</button><div class="nav-bottom"><div class="nav-sep"></div><button data-t="set" onclick="go('set')">⚙️ الإعدادات</button><button data-t="hp" onclick="go('hp')">❓ المساعدة</button><button id="nav-theme" class="nav-theme" aria-pressed="false" onclick="toggleTheme()"><span>🌙 الوضع الليلي</span><span class="nav-switch" aria-hidden="true"></span></button><button onclick="logoutApp()">🚪 تسجيل الخروج</button></div></nav>
+<div id="nvo" hidden onclick="closeNav()"></div><nav id="main-nav" aria-label="القائمة الرئيسية" inert><div id="nav-user" class="nav-user">الحساب</div><div class="nav-sep"></div><button data-t="cal" onclick="go('cal')">🏠 الرئيسية</button><button data-t="sch" onclick="go('sch')">🗓️ إدارة المهام</button><button data-t="pr" onclick="go('pr')">🕌 مواقيت الصلاة</button><button data-t="ad" onclick="go('ad')">📿 الأذكار والركعة</button><button data-t="sm" onclick="go('sm')">📋 ملخص</button><button data-t="st" onclick="go('st')">📈 إحصائيات</button><button data-t="pz" onclick="go('pz')">🎁 الجوائز</button><div class="nav-bottom"><div class="nav-sep"></div><button data-t="set" onclick="go('set')">⚙️ الإعدادات</button><button data-t="hp" onclick="go('hp')">❓ المساعدة</button><button id="nav-theme" class="nav-theme" aria-pressed="false" onclick="toggleTheme()"><span>🌙 الوضع الليلي</span><span class="nav-switch" aria-hidden="true"></span></button><button onclick="logoutApp()">🚪 تسجيل الخروج</button></div></nav>
 <div id="md" hidden></div><input type="file" id="tf" accept="audio/*" style="display:none" onchange="tfile(this)"><div id="sheet"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
