@@ -131,7 +131,7 @@ details.card summary{cursor:pointer;padding:4px 0}details.card p{line-height:1.9
 .ts-ring-button:focus-visible{outline:3px solid rgba(255,255,255,.9);outline-offset:2px}
 .ts-screen--rg{left:28.2%;top:11.8%;width:44.5%;height:18.8%;z-index:1;clip-path:polygon(1% 55%,3% 48%,34% 4%,40% 0,46% 1%,94% 34%,99% 40%,99% 46%,68% 95%,62% 100%,56% 99%,5% 69%,1% 63%);background:linear-gradient(160deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.025) 18%,transparent 37%),linear-gradient(170deg,#202126 0%,#111216 58%,#08090c 100%);color:#f5f7fa;font-size:clamp(13px,4vw,20px);text-shadow:0 0 4px rgba(180,210,255,.22);pointer-events:none}
 .ts-screen--rg>span{position:relative;z-index:1;display:block;transform:rotate(16deg)}
-.ts-motion-canvas{position:absolute;z-index:3;pointer-events:none;display:block}
+.ts-bead-pieces-canvas{position:absolute;z-index:3;pointer-events:none;display:block}
 .ts-screen--wd{left:49.4%;top:27.5%;width:8%;height:4.8%;background:#909a87;color:#20271f;font-size:clamp(6px,2vw,10px);border-radius:2px}
 .ts-screen--bf{left:29.2%;top:33.3%;width:15.7%;height:9.5%;background:#9ba79b;color:#232b25;font-size:clamp(9px,3vw,15px);transform:rotate(13deg);border-radius:2px}
 .ts-screen--wc{left:31.2%;top:36.4%;width:16.2%;height:8%;background:#555b53;color:#dbe2d6;font-size:clamp(9px,3vw,15px);transform:rotate(8deg);border-radius:2px}
@@ -459,8 +459,52 @@ function tshape(){
 }
 function tsp(){const t=tsb();if(t.c>=100000){toast('وصلت للحد الأقصى 100000');return}const shape=tcur().s[0];t.c++;if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}save();tre();if(['on','wo','in','pl','gd','am'].includes(shape))tsbead(shape)}
 const tre=()=>{const e=$('#tsh'),shape=tcur().s[0],value=TSK&&shape=='fc'?tsclock():String(tsb().c),screen=e&&e.querySelector(shape=='rg'?'.ts-screen--rg>span':`.ts-screen--${shape}`);if(screen){screen.textContent=value;const size=shape=='rg'?'clamp(9px,2.7vw,16px)':shape=='wd'?'clamp(3px,1vw,5px)':'clamp(7px,2vw,10px)';screen.style.fontSize=value.length>=4?size:''}const clock=e&&e.querySelector('.ts-clock');if(clock)clock.textContent=TSK?tsclock():'◷';const n=$('#ts-current');if(n)n.textContent=String(tsb().c)};
-const tsBeadCfg={on:[.370,.177,.50,.48,.35,.30],wo:[.384,.141,.50,.38,.36,.26],in:[.415,.204,.50,.49,.37,.30],pl:[.414,.131,.50,.47,.36,.33],gd:[.413,.133,.50,.34,.34,.22],am:[.408,.127,.50,.34,.34,.24]},tsBeadGLCache=new WeakMap();
-function tsbead(shape){const p=$('#tsh .ts-photo'),img=p&&p.querySelector('img'),cfg=tsBeadCfg[shape];if(!p||!img||!cfg)return;if(!img.complete||!img.naturalWidth){img.addEventListener('load',()=>tsbead(shape),{once:true});return}let c=p.querySelector('.ts-motion-canvas');if(!c){c=document.createElement('canvas');c.className='ts-motion-canvas';c.setAttribute('aria-hidden','true');c.style.left='0';c.style.top='0';c.style.width='100%';c.style.height='100%';p.appendChild(c)}let st=tsBeadGLCache.get(c);if(!st){const gl=c.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:false});if(!gl)return;const vs='attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*.5+.5;gl_Position=vec4(aPos,0.,1.);}';const fs='precision highp float;uniform sampler2D uTexture;uniform vec2 uTarget;uniform vec2 uCenter;uniform vec2 uRadii;uniform float uStrength;varying vec2 vUv;void main(){vec2 coord=vec2(vUv.x,1.-vUv.y);vec2 q=(coord-uCenter)/uRadii;float rho=length(q);float theta=atan(q.y,q.x);float targetAngle=atan((uTarget.y-uCenter.y)/uRadii.y,(uTarget.x-uCenter.x)/uRadii.x);float delta=atan(sin(theta-targetAngle),cos(theta-targetAngle));float arc=exp(-pow(abs(delta)/.75,4.));float radial=exp(-pow(abs(rho-1.)/.45,4.));float angle=uStrength*arc*radial;vec2 source=uCenter+uRadii*rho*vec2(cos(theta-angle),sin(theta-angle));vec2 uv=vec2(clamp(source.x,0.,1.),1.-clamp(source.y,0.,1.));gl_FragColor=texture2D(uTexture,uv);}';const compile=(type,src)=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){gl.deleteShader(sh);return null}return sh};const v=compile(gl.VERTEX_SHADER,vs),f=compile(gl.FRAGMENT_SHADER,fs);if(!v||!f)return;const program=gl.createProgram();gl.attachShader(program,v);gl.attachShader(program,f);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return;const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);st={gl,program,buffer,texture,aPos:gl.getAttribLocation(program,'aPos'),uTexture:gl.getUniformLocation(program,'uTexture'),uTarget:gl.getUniformLocation(program,'uTarget'),uCenter:gl.getUniformLocation(program,'uCenter'),uRadii:gl.getUniformLocation(program,'uRadii'),uStrength:gl.getUniformLocation(program,'uStrength'),src:''};tsBeadGLCache.set(c,st)}const{gl}=st,w=img.naturalWidth,h=img.naturalHeight;if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;if(st.src!==img.currentSrc){gl.bindTexture(gl.TEXTURE_2D,st.texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);st.src=img.currentSrc}if(st.frame)cancelAnimationFrame(st.frame);gl.viewport(0,0,c.width,c.height);gl.useProgram(st.program);gl.bindBuffer(gl.ARRAY_BUFFER,st.buffer);gl.enableVertexAttribArray(st.aPos);gl.vertexAttribPointer(st.aPos,2,gl.FLOAT,false,0,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,st.texture);gl.uniform1i(st.uTexture,0);gl.uniform2f(st.uTarget,cfg[0],cfg[1]);gl.uniform2f(st.uCenter,cfg[2],cfg[3]);gl.uniform2f(st.uRadii,cfg[4],cfg[5]);const start=performance.now(),duration=1300;const draw=now=>{if(!c.isConnected)return;const t=Math.min(1,(now-start)/duration);gl.uniform1f(st.uStrength,.18*Math.sin(Math.PI*t));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(t<1)st.frame=requestAnimationFrame(draw);else{st.frame=0;c.remove()}};st.frame=requestAnimationFrame(draw)}
+const tsBeadProfiles={
+on:{center:[500,500],beads:[[766,280,47],[814,335,44],[837,400,44],[837,469,45],[813,536,45],[754,586,47]]},
+wo:{center:[450,500],beads:[[740,416,32],[751,465,33],[749,517,32],[745,567,39],[743,621,32],[725,671,34]]},
+in:{center:[500,500],beads:[[772,322,45],[819,385,44],[841,459,45],[832,529,47],[789,596,48],[725,653,47]]},
+pl:{center:[500,500],beads:[[811,268,43],[855,338,40],[880,416,41],[883,495,44],[877,575,40],[845,655,41]]},
+gd:{center:[450,460],beads:[[632,256,35],[670,314,35],[689,388,35],[691,460,35],[671,533,35],[646,597,31]]},
+am:{center:[450,560],beads:[[730,404,36],[718,495,49],[701,587,36],[655,671,39],[605,737,45],[536,775,37]]}
+},tsBeadCycle=[0,1,2,3,4,5,4,3,2,1];
+function tsbead(shape){
+ const photo=$('#tsh .ts-photo'),img=photo&&photo.querySelector('img'),profile=tsBeadProfiles[shape];
+ if(!photo||!img||!profile)return;
+ if(!img.complete||!img.naturalWidth){if(!photo.dataset.tsBeadPending){photo.dataset.tsBeadPending='1';img.addEventListener('load',()=>{photo.dataset.tsBeadPending='';if(photo.isConnected)tsbead(shape)},{once:true})}return}
+ let state=photo._tsBeadState;
+ if(!state)state=photo._tsBeadState={step:0,frame:0,canvas:null};
+ let canvas=state.canvas;
+ if(!canvas||!canvas.isConnected){canvas=document.createElement('canvas');canvas.className='ts-bead-pieces-canvas';canvas.setAttribute('aria-hidden','true');canvas.style.left='0';canvas.style.top='0';canvas.style.width='100%';canvas.style.height='100%';photo.appendChild(canvas);state.canvas=canvas}
+ const ctx=canvas.getContext('2d',{alpha:true});
+ if(!ctx)return;
+ const w=img.naturalWidth,h=img.naturalHeight;
+ if(canvas.width!==w)canvas.width=w;
+ if(canvas.height!==h)canvas.height=h;
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ if(state.frame)cancelAnimationFrame(state.frame);
+ const step=state.step%tsBeadCycle.length,beadIndex=tsBeadCycle[step],nextIndex=tsBeadCycle[(step+1)%tsBeadCycle.length];
+ state.step=(step+1)%tsBeadCycle.length;
+	 const [cx,cy,rawR]=profile.beads[beadIndex],[nx,ny]=profile.beads[nextIndex],r=Math.max(10,rawR-1),patchR=r+1;
+	 const tx=nx-cx,ty=ny-cy,dist=Math.hypot(tx,ty)||1,ux=tx/dist,uy=ty/dist,[mx,my]=profile.center;
+	 let rx=cx-mx,ry=cy-my,rd=Math.hypot(rx,ry)||1;rx/=rd;ry/=rd;
+	 const amplitude=Math.min(dist*.30,r*.72),lift=dist*.055,duration=600,start=performance.now();
+	 canvas.dataset.motion='separated-source-bead';canvas.dataset.beadIndex=String(beadIndex);canvas.dataset.beadX=String(cx);canvas.dataset.beadY=String(cy);
+	 const patchSize=patchR*2,patchOffset=patchR*2.65;
+	 let patchX=Math.round(cx+rx*patchOffset-patchR),patchY=Math.round(cy+ry*patchOffset-patchR);
+ patchX=Math.max(0,Math.min(w-patchSize,patchX));patchY=Math.max(0,Math.min(h-patchSize,patchY));
+ const minX=Math.max(0,Math.floor(Math.min(cx-patchR,cx-amplitude-patchR)-3)),minY=Math.max(0,Math.floor(Math.min(cy-patchR,cy-amplitude-patchR)-3));
+ const maxX=Math.min(w,Math.ceil(Math.max(cx+patchR,cx+amplitude+patchR)+3)),maxY=Math.min(h,Math.ceil(Math.max(cy+patchR,cy+amplitude+patchR)+3));
+ const draw=now=>{
+  if(!canvas.isConnected)return;
+	  const t=Math.min(1,(now-start)/duration),phase=Math.sin(Math.PI*t),dx=ux*amplitude*phase+rx*lift*phase,dy=uy*amplitude*phase+ry*lift*phase,angle=.075*phase;
+	  ctx.clearRect(minX,minY,maxX-minX,maxY-minY);
+	  ctx.save();ctx.beginPath();ctx.arc(cx,cy,patchR,0,Math.PI*2);ctx.clip();ctx.drawImage(img,patchX,patchY,patchSize,patchSize,cx-patchR,cy-patchR,patchSize,patchSize);ctx.restore();
+	  ctx.save();ctx.translate(cx+dx+rx*3,cy+dy+ry*3+Math.max(2,r*.08));ctx.scale(1,.42);const sh=ctx.createRadialGradient(0,0,1,0,0,r*.72);sh.addColorStop(0,'rgba(0,0,0,.24)');sh.addColorStop(.7,'rgba(0,0,0,.10)');sh.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=sh;ctx.beginPath();ctx.arc(0,0,r*.88,0,Math.PI*2);ctx.fill();ctx.restore();
+	  ctx.save();ctx.translate(cx+dx,cy+dy);ctx.rotate(angle);ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();ctx.drawImage(img,cx-r,cy-r,2*r,2*r,-r,-r,2*r,2*r);ctx.restore();
+	  if(t<1)state.frame=requestAnimationFrame(draw);else{state.frame=0;canvas.remove()}
+	 };
+ state.frame=requestAnimationFrame(draw)
+}
 function tsn(){TSK=1;tre();setTimeout(()=>{TSK=0;tre()},3000)}
 let tsSideResizeBound=false;
 function tsCounterSide(){const photo=$('#tsh .ts-photo'),img=photo&&photo.querySelector('img');if(!photo||!img)return;const set=()=>{if(!photo.isConnected||!img.isConnected)return;try{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,64,64);const d=x.getImageData(0,0,64,64).data,score=x0=>{let sum=0,sq=0,dark=0,n=0;for(let y=2;y<20;y++)for(let xx=x0;xx<x0+20;xx++){const k=(y*64+xx)*4,l=(d[k]+d[k+1]+d[k+2])/3;sum+=l;sq+=l*l;if(l<225)dark++;n++}const m=sum/n;return m-.8*Math.sqrt(Math.max(0,sq/n-m*m))-50*dark/n};photo.dataset.counterSide=score(2)>=score(42)?'left':'right'}catch(e){photo.dataset.counterSide='left'}};if(img.complete&&img.naturalWidth)set();else img.addEventListener('load',set,{once:true});if(!tsSideResizeBound){window.addEventListener('resize',()=>requestAnimationFrame(tsCounterSide));tsSideResizeBound=true}}
