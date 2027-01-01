@@ -377,12 +377,12 @@ const adl=()=>adOrd(AD.k),adn=x=>AD.c[x.id]||0,adok=x=>x.u?adn(x)>0:adn(x)>=x.n,
 function adk(k){AD={k,c:{},ed:0};render();window.scrollTo(0,0)}
 const FZ=[20,25,31],fzi=()=>S.fs==null?1:S.fs;
 function adz(d){S.fs=Math.max(0,Math.min(2,fzi()+d));save();const e=$('.al');if(e)e.style.setProperty('--fz',FZ[S.fs]+'px');const l=$('#fzl');if(l)l.textContent=(S.fs+1)+'/3'}
-function vad(){if(!AD.k)return`<div class="card c1"><p class="mu">كل الأقسام بنفس البطاقات والإعدادات، والمسبحة بعدّاد حتى 100000.</p></div>`+[['m','☀️ أذكار الصباح','#e08a00'],['e','🌙 أذكار المساء','#3a4a8a'],['r','🛡️ الرقية الشرعية','#2e7d6b'],['t','📿 المسبحة الإلكترونية','#7a5ea8'],['v','🌿 أذكار متنوعة','#b0623a']].map(([k,t,c])=>`<button class="adb" style="background:${c}" onclick="adk('${k}')">${t}</button>`).join('');
+function vad(){if(!AD.k)return[['m','☀️ أذكار الصباح','#e08a00'],['e','🌙 أذكار المساء','#3a4a8a'],['r','🛡️ الرقية الشرعية','#2e7d6b'],['t','📿 المسبحة الإلكترونية','#7a5ea8'],['v','🌿 أذكار متنوعة','#b0623a']].map(([k,t,c])=>`<button class="adb" style="background:${c}" onclick="adk('${k}')">${t}</button>`).join('');
 if(AD.k=='t')return vtsb();
 const L=adl();return`<div class="ahd"><div class="row"><button class="bt o" onclick="adk('')">→ رجوع</button><b>${ATT[AD.k]}</b><span class="mu" id="adp">${L.filter(adok).length}/${L.length}</span></div><div class="row"><button class="bt" onclick="adf()">➕ إضافة</button><button class="bt o" onclick="AD.ed=${AD.ed?0:1};render()">${AD.ed?'✔ تم':'✏️ تعديل'}</button><span class="fz"><button onclick="adz(-1)">A−</button><span id="fzl">${fzi()+1}/3</span><button onclick="adz(1)">A+</button></span></div></div><div class="al" style="--fz:${FZ[fzi()]}px">`+L.map((x,i)=>`<div class="dz2" id="dz${i}">${x.b?'<div class="bs">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>':''}<div class="dt">${E(x.t)}</div>${x.s?`<div class="fd">${E(x.s)}</div>`:''}<hr class="dv"><div class="cb${x.u?(adn(x)?' ok':''):(rem(x)?'':' ok')}" id="cb${i}" onclick="adt(${i})"><button class="ci sh" onclick="event.stopPropagation();ads(${i})">${IS}</button><span class="ci to">${lcd(x.n,22)}</span><div class="lc" id="lc${i}">${lcd(dg(x),70)}</div><button class="ci rs2" onclick="event.stopPropagation();adr(${i})">${IR}</button><span class="ci no"${AD.ed?` onclick="event.stopPropagation();adm(${i})"`:''}>${lcd(i+1,22)}</span></div>${AD.ed?`<div class="df ed"><button onclick="adv(${i},-1)">▲</button><button onclick="adv(${i},1)">▼</button>${x.d?'':`<button onclick="adf(${i})">✏️</button><button onclick="add(${i})">🗑</button>`}</div>${x.d?'<div class="mu" style="margin-top:8px">🔒 ذكر أساسي: يمكن تحريكه فقط</div>':''}`:''}</div>`).join('')+'</div>'}
 function adu(i){const x=adl()[i];$('#lc'+i).innerHTML=lcd(dg(x),70);$('#cb'+i).classList.toggle('ok',x.u?adn(x)>0:!rem(x));adp()}
 function adt(i){const L=adl(),x=L[i];if(adok(x)&&!x.u)return;AD.c[x.id]=adn(x)+1;adu(i);if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
-if(x.u)return;if(!adok(x))return;const n=$('#dz'+(i+1));if(n)setTimeout(()=>n.scrollIntoView({behavior:'smooth',block:'start'}),350);if(L.every(adok))setTimeout(adone,700)}
+if(!adok(x))return;const n=$('#dz'+(i+1));if(n)setTimeout(()=>n.scrollIntoView({behavior:'smooth',block:'start'}),350);if(L.every(adok))setTimeout(adone,700)}
 function adr(i){AD.c[adl()[i].id]=0;adu(i)}
 function ads(i){const x=adl()[i],t=(x.b?'بسم الله الرحمن الرحيم\n':'')+x.t+(x.s?'\n('+x.s+')':'')+'\n(العدد: '+x.n+')';if(navigator.share){navigator.share({text:t}).catch(()=>{})}else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
 const ul=()=>adU(AD.k),ordSave=L=>{S.ord=S.ord||{};S.ord[AD.k]=L.map(x=>x.id);save();render()};
@@ -466,7 +466,7 @@ in:{center:[500,500],beads:[[772,322,45],[819,385,44],[841,459,45],[832,529,47],
 pl:{center:[500,500],beads:[[811,268,43],[855,338,40],[880,416,41],[883,495,44],[877,575,40],[845,655,41]]},
 gd:{center:[450,460],beads:[[632,256,35],[670,314,35],[689,388,35],[691,460,35],[671,533,35],[646,597,31]]},
 am:{center:[450,560],beads:[[730,404,36],[718,495,49],[701,587,36],[655,671,39],[605,737,45],[536,775,37]]}
-},tsBeadCycle=[0,1,2,3,4,5,4,3,2,1];
+},tsBeadCycle=Array.from({length:33},(_,i)=>i%6);
 function tsbead(shape){
  const photo=$('#tsh .ts-photo'),img=photo&&photo.querySelector('img'),profile=tsBeadProfiles[shape];
  if(!photo||!img||!profile)return;
